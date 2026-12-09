@@ -1,14 +1,16 @@
 {
   "name": "backend",
-  "version": "1.0.0",
-  "description": "",
-  "main": "server.js",
+  "version": "3.0.0",
+  "description": "PashuMitra Bio-Defense FastAPI + SQLite + PyTorch AI Backend",
+  "main": "main.py",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node server.js"
+    "train": "python -m ml.train_models",
+    "start": "python -m uvicorn main:app --host 0.0.0.0 --port 5000",
+    "dev": "python -m uvicorn main:app --reload --host 0.0.0.0 --port 5000",
+    "legacy": "node server.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["fastapi", "pytorch", "veterinary-ai", "bio-defense"],
+  "author": "PashuMitra Team",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {

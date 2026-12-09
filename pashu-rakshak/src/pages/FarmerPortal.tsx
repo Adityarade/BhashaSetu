@@ -1,59 +1,70 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  AlertTriangle, Bell, FileText,
-  Plus, ChevronRight, Syringe, Calendar, Phone,
-  AlertCircle, Clock, ShieldCheck, QrCode
+  AlertTriangle, Bell, FileText, Syringe, Phone, AlertCircle
 } from 'lucide-react';
 import { useLang } from '../context/LangContext';
-import { api } from '../services/api';
+import { api, LOCAL_STORAGE_KEY_PROFILE } from '../services/api';
 import type { AnimalProfile } from '../services/api';
 
 export default function FarmerPortal() {
   const navigate = useNavigate();
-  const { lang, setLang, t } = useLang();
+  const { lang } = useLang();
   const [animals, setAnimals] = useState<AnimalProfile[]>([]);
 
+  const [userDisplay] = useState<{ name: string; district: string }>(() => {
+    try {
+      const saved = localStorage.getItem(LOCAL_STORAGE_KEY_PROFILE);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        return { name: parsed.name || 'Rameshwar Gowda', district: parsed.district || 'Dharwad District' };
+      }
+    } catch {
+      // ignore
+    }
+    return { name: 'Rameshwar Gowda', district: 'Dharwad District, Karnataka' };
+  });
+
   useEffect(() => {
-    api.getAnimals().then(data => setAnimals(data));
+    void api.getAnimals().then((data) => setAnimals(data));
   }, []);
 
   const quickActions = [
-    { 
-      label: 'Report Symptoms', 
-      labelHi: 'लक्षण रिपोर्ट करें', 
+    {
+      label: 'Report Symptoms',
+      labelHi: 'लक्षण रिपोर्ट करें',
       labelMr: 'लक्षणे नोंदवा',
-      icon: AlertTriangle, 
-      route: '/report', 
-      color: 'from-red-500 to-rose-600', 
-      urgent: true 
+      icon: AlertTriangle,
+      route: '/report',
+      color: 'from-red-500 to-rose-600',
+      urgent: true
     },
-    { 
-      label: 'View Advisories', 
-      labelHi: 'सलाह देखें', 
+    {
+      label: 'View Advisories',
+      labelHi: 'सलाह देखें',
       labelMr: 'सल्ला पहा',
-      icon: Bell, 
-      route: '/advisories', 
-      color: 'from-amber-500 to-orange-500', 
-      urgent: false 
+      icon: Bell,
+      route: '/advisories',
+      color: 'from-amber-500 to-orange-500',
+      urgent: false
     },
-    { 
-      label: 'Vaccination Record', 
-      labelHi: 'टीकाकरण रिकॉर्ड', 
+    {
+      label: 'Vaccination Record',
+      labelHi: 'टीकाकरण रिकॉर्ड',
       labelMr: 'लसीकरण नोंद',
-      icon: Syringe, 
-      route: '/records', 
-      color: 'from-blue-500 to-sky-600', 
-      urgent: false 
+      icon: Syringe,
+      route: '/records',
+      color: 'from-blue-500 to-sky-600',
+      urgent: false
     },
-    { 
-      label: 'My Herd Records', 
-      labelHi: 'मेरे पशुधन', 
+    {
+      label: 'My Herd Records',
+      labelHi: 'मेरे पशुधन',
       labelMr: 'माझे पशुधन',
-      icon: FileText, 
-      route: '/records', 
-      color: 'from-emerald-500 to-teal-600', 
-      urgent: false 
+      icon: FileText,
+      route: '/records',
+      color: 'from-emerald-500 to-teal-600',
+      urgent: false
     },
   ];
 
@@ -65,19 +76,17 @@ export default function FarmerPortal() {
 
   return (
     <div className="w-full px-4 sm:px-6 space-y-6 pb-24">
-      
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-gray-900">
             {lang === 'hi' ? 'किसान पोर्टल' : lang === 'mr' ? 'शेतकरी पोर्टल' : 'Farmer & Livestock Portal'}
           </h1>
           <p className="text-xs text-gray-500 font-medium mt-0.5">
-            {lang === 'hi' 
-              ? 'स्वागत है, रामेश्वर गौड़ा · धारवाड़, कर्नाटक' 
-              : lang === 'mr' 
-                ? 'स्वागत आहे, रामेश्वर गौडा · धारवाड, कर्नाटक' 
-                : 'Welcome, Rameshwar Gowda · Dharwad District, Karnataka'}
+            {lang === 'hi'
+              ? `स्वागत है, ${userDisplay.name} · ${userDisplay.district}`
+              : lang === 'mr'
+                ? `स्वागत आहे, ${userDisplay.name} · ${userDisplay.district}`
+                : `Welcome, ${userDisplay.name} · ${userDisplay.district}`}
           </p>
         </div>
 
@@ -89,16 +98,15 @@ export default function FarmerPortal() {
         </div>
       </div>
 
-      {/* Alert Banner */}
       <div className="p-5 rounded-3xl bg-red-50 border border-red-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
         <div className="flex items-start gap-3.5">
           <AlertCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
           <div>
             <p className="text-sm font-black text-red-900">
-              {lang === 'hi' 
-                ? '⚠ कुंदगोल और ब्याहट्टी क्षेत्र में FMD प्रकोप की चेतावनी!' 
-                : lang === 'mr' 
-                  ? '⚠ कुंदगोल आणि ब्याहट्टी भागात FMD रोगाची सतर्कता!' 
+              {lang === 'hi'
+                ? '⚠ कुंदगोल और ब्याहट्टी क्षेत्र में FMD प्रकोप की चेतावनी!'
+                : lang === 'mr'
+                  ? '⚠ कुंदगोल आणि ब्याहट्टी भागात FMD रोगाची सतर्कता!'
                   : '⚠ FMD Outbreak Alert Active in Kundgol & Byahatti Block!'}
             </p>
             <p className="text-xs text-red-700 font-medium mt-0.5">
@@ -110,15 +118,14 @@ export default function FarmerPortal() {
             </p>
           </div>
         </div>
-        <button 
-          onClick={() => navigate('/report')} 
+        <button
+          onClick={() => navigate('/report')}
           className="flex-shrink-0 px-4 py-2.5 rounded-xl bg-red-600 text-white text-xs font-black hover:bg-red-700 transition-colors shadow-sm"
         >
           {lang === 'hi' ? 'अभी रिपोर्ट करें' : lang === 'mr' ? 'आता नोंदवा' : 'Report Symptoms Now'}
         </button>
       </div>
 
-      {/* Quick Actions */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         {quickActions.map((action) => {
           const Icon = action.icon;
@@ -128,39 +135,35 @@ export default function FarmerPortal() {
               onClick={() => navigate(action.route)}
               className={`relative flex flex-col items-center gap-2.5 p-5 rounded-3xl bg-gradient-to-br ${action.color} text-white shadow-md hover:scale-[1.02] transition-transform ${action.urgent ? 'ring-2 ring-red-400 ring-offset-2' : ''}`}
             >
-              {action.urgent && (
-                <span className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
-              )}
+              {action.urgent && <span className="absolute top-3 right-3 w-2.5 h-2.5 rounded-full bg-white animate-pulse" />}
               <Icon size={26} />
-              <span className="text-xs font-black text-center leading-tight">
-                {getActionLabel(action)}
-              </span>
+              <span className="text-xs font-black text-center leading-tight">{getActionLabel(action)}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Registered Herd Livestock */}
       <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-4">
         <div className="flex justify-between items-center border-b border-gray-100 pb-3">
           <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
             <FileText size={18} className="text-primary-700" />
             {lang === 'hi' ? 'मेरे पंजीकृत पशु' : lang === 'mr' ? 'माझे नोंदणीकृत पशु' : 'My Registered Livestock'}
           </h3>
-          <button 
-            onClick={() => navigate('/records')}
-            className="text-xs font-bold text-primary-800 hover:text-primary-900"
-          >
+          <button onClick={() => navigate('/records')} className="text-xs font-bold text-primary-800 hover:text-primary-900">
             {lang === 'hi' ? 'सभी देखें →' : lang === 'mr' ? 'सर्व पहा →' : 'View All Records →'}
           </button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {animals.map((a) => (
-            <div key={a.id} className="p-4 rounded-2xl border border-gray-200 bg-gray-50 flex items-center gap-3.5 hover:bg-gray-100/80 transition-colors">
-              <img 
-                src={a.imageUrl || "https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&q=80&w=100"} 
-                alt={a.name} 
+            <div
+              key={a.id}
+              onClick={() => navigate(`/records?tag=${encodeURIComponent(a.tagId)}`)}
+              className="p-4 rounded-2xl border border-gray-200 bg-gray-50 flex items-center gap-3.5 hover:bg-primary-50/40 hover:border-primary-200 transition-colors cursor-pointer"
+            >
+              <img
+                src={a.imageUrl || 'https://images.unsplash.com/photo-1546445317-29f4545e9d53?auto=format&fit=crop&q=80&w=100'}
+                alt={a.name}
                 className="w-14 h-14 rounded-xl object-cover border border-gray-200"
               />
               <div className="flex-1 min-w-0">
@@ -180,7 +183,6 @@ export default function FarmerPortal() {
           ))}
         </div>
       </div>
-
     </div>
   );
 }

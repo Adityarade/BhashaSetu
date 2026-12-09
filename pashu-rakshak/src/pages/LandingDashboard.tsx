@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Activity, FileText, Target, Plus, ShieldCheck,
-  MapPin, AlertTriangle, Syringe, Bell, Wifi, TrendingUp,
+  MapPin, Syringe, Bell, Wifi, TrendingUp,
   RadioTower, Users, ClipboardList, Zap, CheckCircle, ShieldAlert,
-  Phone, X, RefreshCw
+  Phone, X
 } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { api } from '../services/api';
@@ -24,17 +24,21 @@ export default function LandingDashboard() {
     bovineQuarantined: 14,
     caprineQuarantined: 4,
     immunityCoverage: 84.2,
-    activeLockdowns: 3
+    activeLockdowns: 3,
+    reportsFiled: 128,
+    paravetsDeployed: 14,
+    alertsDelivered: 7434,
+    fmdCoveragePct: 84,
+    lsdCoveragePct: 64
   });
 
   const [incidents, setIncidents] = useState<Incident[]>([]);
-  const [loading, setLoading] = useState(true);
   const [sosModalOpen, setSosModalOpen] = useState(false);
   const [sosSending, setSosSending] = useState(false);
   const [sosSuccess, setSosSuccess] = useState<string | null>(null);
   const [ivrSuccess, setIvrSuccess] = useState<string | null>(null);
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     try {
       const [s, inc] = await Promise.all([
         api.getSurveillanceStats(),
@@ -44,16 +48,14 @@ export default function LandingDashboard() {
       setIncidents(inc);
     } catch (e) {
       console.error(e);
-    } finally {
-      setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadData();
-    const interval = setInterval(loadData, 15000);
+    void loadData();
+    const interval = setInterval(() => void loadData(), 15000);
     return () => clearInterval(interval);
-  }, []);
+  }, [loadData]);
 
   const handleTriggerSOS = async () => {
     setSosSending(true);
@@ -81,15 +83,18 @@ export default function LandingDashboard() {
     try {
       const res = await api.triggerIVRBroadcast('Kundgol Village', 'HI');
       setIvrSuccess(res.message);
+      await loadData();
       setTimeout(() => setIvrSuccess(null), 4000);
     } catch (e) {
       console.error(e);
     }
   };
 
+  const fmdPct = stats.fmdCoveragePct ?? 84;
+  const lsdPct = stats.lsdCoveragePct ?? 64;
+
   return (
     <div className="w-full px-4 sm:px-6 space-y-6 pb-12">
-
       {/* ── SOS Emergency Modal ── */}
       {sosModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
@@ -104,10 +109,7 @@ export default function LandingDashboard() {
                   <p className="text-xs text-red-600 font-bold uppercase tracking-wider">Emergency Outbreak Containment</p>
                 </div>
               </div>
-              <button 
-                onClick={() => setSosModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 p-1"
-              >
+              <button onClick={() => setSosModalOpen(false)} className="text-gray-400 hover:text-gray-600 p-1">
                 <X size={20} />
               </button>
             </div>
@@ -139,7 +141,7 @@ export default function LandingDashboard() {
                     Cancel
                   </button>
                   <button
-                    onClick={handleTriggerSOS}
+                    onClick={() => void handleTriggerSOS()}
                     disabled={sosSending}
                     className="flex-1 bg-red-600 hover:bg-red-700 text-white rounded-xl py-3 text-sm font-bold shadow-lg transition-all flex items-center justify-center gap-2"
                   >
@@ -155,18 +157,14 @@ export default function LandingDashboard() {
 
       {/* ── Hero Section ── */}
       <div className="relative rounded-3xl overflow-hidden shadow-2xl min-h-[340px]">
-        {/* Background image */}
         <img
           src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&q=80&w=1400"
           alt="Livestock Background"
           className="absolute inset-0 w-full h-full object-cover"
         />
-        {/* Dark overlay */}
         <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-transparent" />
 
         <div className="relative z-10 p-6 md:p-10 flex flex-col lg:flex-row lg:items-center gap-8">
-
-          {/* Left Text */}
           <div className="flex-1">
             <span className="bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest mb-4 inline-flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -215,7 +213,6 @@ export default function LandingDashboard() {
             </div>
           </div>
 
-          {/* Right — Stats Panel */}
           <div className="flex-shrink-0 grid grid-cols-2 gap-3 w-full lg:w-[340px]">
             <div className="bg-black/40 backdrop-blur-md border border-white/15 rounded-2xl p-4">
               <p className="text-[10px] font-bold text-gray-300 uppercase tracking-wider mb-1">{t.monitored}</p>
@@ -232,7 +229,9 @@ export default function LandingDashboard() {
             <div className="bg-black/40 backdrop-blur-md border border-white/15 rounded-2xl p-4">
               <p className="text-[10px] font-bold text-gray-300 uppercase tracking-wider mb-1">{t.quarantinedFarms}</p>
               <p className="text-3xl font-black text-white">{stats.quarantinedFarms}</p>
-              <p className="text-[10px] font-bold mt-1 text-gray-300">Bovine {stats.bovineQuarantined} · Caprine {stats.caprineQuarantined}</p>
+              <p className="text-[10px] font-bold mt-1 text-gray-300">
+                Bovine {stats.bovineQuarantined} · Caprine {stats.caprineQuarantined}
+              </p>
             </div>
 
             <div className="bg-black/40 backdrop-blur-md border border-white/15 rounded-2xl p-4">
@@ -256,7 +255,7 @@ export default function LandingDashboard() {
               {incidents.length} Active
             </span>
           </div>
-          <button 
+          <button
             onClick={() => navigate('/admin')}
             className="text-xs font-bold text-primary-700 hover:text-primary-900 transition-colors"
           >
@@ -266,7 +265,11 @@ export default function LandingDashboard() {
 
         <div className="divide-y divide-gray-100">
           {incidents.slice(0, 4).map((inc) => (
-            <div key={inc.id} className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-6 py-3.5 hover:bg-gray-50 transition-colors">
+            <div
+              key={inc.id}
+              onClick={() => navigate('/admin')}
+              className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-6 py-3.5 hover:bg-gray-50 transition-colors cursor-pointer"
+            >
               <div className="flex items-center gap-3">
                 <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${inc.severity === 'critical' ? 'bg-red-500' : 'bg-amber-500'}`} />
                 <div>
@@ -289,9 +292,10 @@ export default function LandingDashboard() {
       <div>
         <h3 className="font-bold text-gray-900 mb-4 text-lg">{t.quickAccess}</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-          <div onClick={() => navigate('/surveillance')}
-            className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-blue-300 cursor-pointer transition-all group">
+          <div
+            onClick={() => navigate('/surveillance')}
+            className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-blue-300 cursor-pointer transition-all group"
+          >
             <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-blue-100 transition-all">
               <MapPin size={24} />
             </div>
@@ -299,8 +303,10 @@ export default function LandingDashboard() {
             <p className="text-xs text-gray-500 font-medium leading-relaxed">{t.liveSurveillanceDesc}</p>
           </div>
 
-          <div onClick={() => navigate('/vet')}
-            className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-emerald-300 cursor-pointer transition-all group">
+          <div
+            onClick={() => navigate('/vet')}
+            className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-emerald-300 cursor-pointer transition-all group"
+          >
             <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-emerald-100 transition-all">
               <Activity size={24} />
             </div>
@@ -308,8 +314,10 @@ export default function LandingDashboard() {
             <p className="text-xs text-gray-500 font-medium leading-relaxed">{t.reportTriageDesc}</p>
           </div>
 
-          <div onClick={() => navigate('/records')}
-            className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-300 cursor-pointer transition-all group">
+          <div
+            onClick={() => navigate('/records')}
+            className="bg-white p-6 rounded-2xl border border-gray-200 shadow-sm hover:shadow-lg hover:border-purple-300 cursor-pointer transition-all group"
+          >
             <div className="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-purple-100 transition-all">
               <FileText size={24} />
             </div>
@@ -317,21 +325,21 @@ export default function LandingDashboard() {
             <p className="text-xs text-gray-500 font-medium leading-relaxed">{t.herdRecordsDesc}</p>
           </div>
 
-          <div onClick={() => navigate('/admin')}
-            className="bg-white p-6 rounded-2xl border border-red-100 shadow-sm hover:shadow-lg hover:border-red-300 cursor-pointer transition-all group">
+          <div
+            onClick={() => navigate('/admin')}
+            className="bg-white p-6 rounded-2xl border border-red-100 shadow-sm hover:shadow-lg hover:border-red-300 cursor-pointer transition-all group"
+          >
             <div className="w-12 h-12 rounded-xl bg-red-50 text-red-500 flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-red-100 transition-all">
               <Target size={24} />
             </div>
             <h3 className="font-bold text-gray-900 mb-1 text-sm">{t.outbreakRadarLabel}</h3>
             <p className="text-xs text-gray-500 font-medium leading-relaxed">{t.outbreakRadarDesc}</p>
           </div>
-
         </div>
       </div>
 
       {/* ── Feature Cards Row ── */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-
         {/* IVR Dispatch */}
         <div className="bg-gradient-to-br from-primary-800 to-primary-900 rounded-3xl p-6 text-white shadow-md flex flex-col justify-between">
           <div>
@@ -340,7 +348,7 @@ export default function LandingDashboard() {
             </div>
             <h4 className="font-bold text-lg mb-1">IVR Mass Voice Alert</h4>
             <p className="text-xs text-primary-200 leading-relaxed mb-4">
-              Simulate dispatching automated voice phone calls in regional languages to 1,000+ registered farmers in the high-risk perimeter.
+              Dispatch automated voice phone calls in regional languages to 1,000+ registered farmers in the high-risk perimeter.
             </p>
           </div>
 
@@ -350,8 +358,8 @@ export default function LandingDashboard() {
                 ✓ {ivrSuccess}
               </div>
             ) : null}
-            <button 
-              onClick={handleQuickIVR}
+            <button
+              onClick={() => void handleQuickIVR()}
               className="bg-emerald-500 hover:bg-emerald-400 text-white px-4 py-3 rounded-xl text-xs font-black transition-all w-full flex items-center justify-center gap-2 shadow-lg"
             >
               <Phone size={14} /> Trigger Test IVR Broadcast
@@ -375,20 +383,20 @@ export default function LandingDashboard() {
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
                 <span className="text-gray-700">FMD Raksha-Ovac Coverage</span>
-                <span className="text-indigo-600">84%</span>
+                <span className="text-indigo-600">{fmdPct}%</span>
               </div>
               <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-indigo-600 h-full rounded-full" style={{ width: '84%' }} />
+                <div className="bg-indigo-600 h-full rounded-full" style={{ width: `${fmdPct}%` }} />
               </div>
             </div>
 
             <div>
               <div className="flex justify-between text-xs font-bold mb-1">
                 <span className="text-gray-700">LSD Goat Pox Heterologous</span>
-                <span className="text-amber-600">62%</span>
+                <span className="text-amber-600">{lsdPct}%</span>
               </div>
               <div className="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
-                <div className="bg-amber-500 h-full rounded-full" style={{ width: '62%' }} />
+                <div className="bg-amber-500 h-full rounded-full" style={{ width: `${lsdPct}%` }} />
               </div>
             </div>
           </div>
@@ -402,9 +410,9 @@ export default function LandingDashboard() {
           <h4 className="font-bold text-gray-900 text-lg mb-3">Live Network Telemetry</h4>
           <div className="space-y-3">
             {[
-              { label: 'Reports Filed', val: '128', icon: <ClipboardList size={15} className="text-gray-400" /> },
-              { label: 'Paravets Deployed', val: '14', icon: <Users size={15} className="text-gray-400" /> },
-              { label: 'Alerts Push Delivered', val: '3,240', icon: <Zap size={15} className="text-amber-500" /> },
+              { label: 'Reports Filed', val: String(stats.reportsFiled ?? 128), icon: <ClipboardList size={15} className="text-gray-400" /> },
+              { label: 'Paravets Deployed', val: String(stats.paravetsDeployed ?? 14), icon: <Users size={15} className="text-gray-400" /> },
+              { label: 'Alerts Push Delivered', val: (stats.alertsDelivered ?? 7434).toLocaleString(), icon: <Zap size={15} className="text-amber-500" /> },
               { label: 'Outbreak Perimeters Active', val: `${stats.activeCritical}`, icon: <ShieldAlert size={15} className="text-red-500" /> },
             ].map((r, i) => (
               <div key={i} className="flex items-center justify-between pb-1.5 border-b border-gray-50 last:border-0">
@@ -414,9 +422,7 @@ export default function LandingDashboard() {
             ))}
           </div>
         </div>
-
       </div>
-
     </div>
   );
 }

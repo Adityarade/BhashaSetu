@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { Bell, Filter, Globe, Volume2, VolumeX, ShieldAlert, CheckCircle, Calendar, Sparkles } from 'lucide-react';
+import { useState, useEffect, useCallback } from 'react';
+import type { FormEvent } from 'react';
+import { Bell, Filter, Volume2, VolumeX, Calendar, Plus, X } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { api } from '../services/api';
 import type { AdvisoryItem } from '../services/api';
@@ -9,15 +10,26 @@ export default function Advisories() {
   const [advisories, setAdvisories] = useState<AdvisoryItem[]>([]);
   const [filterSev, setFilterSev] = useState('all');
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
+
+  const [newTitle, setNewTitle] = useState('');
+  const [newDistrict, setNewDistrict] = useState('Dharwad Block');
+  const [newSeverity, setNewSeverity] = useState<'critical' | 'high' | 'medium'>('high');
+  const [newSummary, setNewSummary] = useState('');
+
+  const loadAdvisories = useCallback(async () => {
+    const data = await api.getAdvisories();
+    setAdvisories(data);
+  }, []);
 
   useEffect(() => {
-    api.getAdvisories().then(data => setAdvisories(data));
+    void loadAdvisories();
     return () => {
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
       }
     };
-  }, []);
+  }, [loadAdvisories]);
 
   const handlePlayAudio = (adv: AdvisoryItem) => {
     if (!('speechSynthesis' in window)) return;
@@ -41,11 +53,87 @@ export default function Advisories() {
     }
   };
 
-  const filtered = advisories.filter(a => filterSev === 'all' || a.severity === filterSev);
+  const handlePublishAdvisory = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!newTitle.trim() || !newSummary.trim()) return;
+    await api.createAdvisory({
+      title: newTitle.trim(),
+      severity: newSeverity,
+      district: newDistrict,
+      targetSpecies: ['Cattle', 'Buffalo'],
+      summary: newSummary.trim()
+    });
+    setNewTitle('');
+    setNewSummary('');
+    setIsModalOpen(false);
+    await loadAdvisories();
+  };
+
+  const filtered = advisories.filter((a) => filterSev === 'all' || a.severity === filterSev);
 
   return (
     <div className="w-full px-4 sm:px-6 pb-24 space-y-6">
-      
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-gray-200">
+            <div className="flex justify-between items-center mb-4 border-b border-gray-100 pb-3">
+              <h3 className="font-black text-gray-900 text-lg">Publish Veterinary Advisory</h3>
+              <button onClick={() => setIsModalOpen(false)} className="text-gray-400 hover:text-gray-600"><X size={20} /></button>
+            </div>
+            <form onSubmit={(e) => void handlePublishAdvisory(e)} className="space-y-4">
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1 block">Advisory Title</label>
+                <input
+                  value={newTitle}
+                  onChange={(e) => setNewTitle(e.target.value)}
+                  placeholder="e.g. Ring Vaccination Camp in Navalgund"
+                  className="w-full border border-gray-300 rounded-xl py-2.5 px-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-primary-500"
+                  required
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-bold text-gray-700 mb-1 block">District / Block</label>
+                  <input
+                    value={newDistrict}
+                    onChange={(e) => setNewDistrict(e.target.value)}
+                    className="w-full border border-gray-300 rounded-xl py-2.5 px-3 text-sm font-semibold outline-none"
+                    required
+                  />
+                </div>
+                <div>
+                  <label className="text-xs font-bold text-gray-700 mb-1 block">Severity</label>
+                  <select
+                    value={newSeverity}
+                    onChange={(e) => setNewSeverity(e.target.value as 'critical' | 'high' | 'medium')}
+                    className="w-full border border-gray-300 rounded-xl py-2.5 px-3 text-sm font-bold bg-white outline-none"
+                  >
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label className="text-xs font-bold text-gray-700 mb-1 block">Guidance Summary</label>
+                <textarea
+                  value={newSummary}
+                  onChange={(e) => setNewSummary(e.target.value)}
+                  rows={3}
+                  placeholder="Enter quarantine, sanitation, or vaccination instructions..."
+                  className="w-full border border-gray-300 rounded-xl py-2.5 px-3 text-sm font-medium outline-none focus:ring-2 focus:ring-primary-500"
+                  required
+                />
+              </div>
+              <div className="flex gap-3 pt-2">
+                <button type="button" onClick={() => setIsModalOpen(false)} className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl py-3 text-xs font-bold">Cancel</button>
+                <button type="submit" className="flex-1 bg-primary-800 hover:bg-primary-900 text-white rounded-xl py-3 text-xs font-bold">Publish Advisory</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
@@ -57,8 +145,8 @@ export default function Advisories() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          {(['en', 'hi', 'mr'] as const).map(code => (
+        <div className="flex items-center gap-2 flex-wrap">
+          {(['en', 'hi', 'mr'] as const).map((code) => (
             <button
               key={code}
               onClick={() => {
@@ -77,6 +165,12 @@ export default function Advisories() {
               {code === 'en' ? 'English' : code === 'hi' ? 'हिन्दी' : 'मराठी'}
             </button>
           ))}
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-1.5 rounded-xl text-xs font-black flex items-center gap-1 shadow-sm"
+          >
+            <Plus size={14} /> New Advisory
+          </button>
         </div>
       </div>
 
@@ -102,14 +196,12 @@ export default function Advisories() {
       <div className="flex items-center gap-2">
         <Filter size={15} className="text-gray-400" />
         <div className="flex items-center gap-1.5 p-1 bg-gray-100 rounded-2xl">
-          {(['all', 'critical', 'high', 'medium'] as const).map(s => (
+          {(['all', 'critical', 'high', 'medium'] as const).map((s) => (
             <button
               key={s}
               onClick={() => setFilterSev(s)}
               className={`px-4 py-1.5 rounded-xl text-xs font-bold capitalize transition-all ${
-                filterSev === s 
-                  ? 'bg-white shadow-sm text-gray-900' 
-                  : 'text-gray-500 hover:text-gray-800'
+                filterSev === s ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-800'
               }`}
             >
               {s}
@@ -126,8 +218,8 @@ export default function Advisories() {
           const displayTitle = lang === 'hi' ? adv.titleHi : lang === 'mr' ? adv.titleMr : adv.title;
 
           return (
-            <div 
-              key={adv.id} 
+            <div
+              key={adv.id}
               className={`bg-white rounded-3xl border shadow-sm overflow-hidden transition-all hover:shadow-md ${
                 isCrit ? 'border-red-200' : 'border-gray-200'
               }`}
@@ -138,9 +230,11 @@ export default function Advisories() {
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-4">
                   <div>
                     <div className="flex items-center gap-2 mb-1.5">
-                      <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
-                        isCrit ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900'
-                      }`}>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
+                          isCrit ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-900'
+                        }`}
+                      >
                         {adv.severity} ALERT
                       </span>
                       <span className="text-xs font-mono font-bold text-gray-400">
@@ -148,16 +242,14 @@ export default function Advisories() {
                       </span>
                     </div>
 
-                    <h2 className="text-lg font-black text-gray-900">
-                      {displayTitle}
-                    </h2>
+                    <h2 className="text-lg font-black text-gray-900">{displayTitle}</h2>
                   </div>
 
                   <button
                     onClick={() => handlePlayAudio(adv)}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all shadow-sm flex-shrink-0 ${
-                      isPlaying 
-                        ? 'bg-red-600 text-white animate-pulse' 
+                      isPlaying
+                        ? 'bg-red-600 text-white animate-pulse'
                         : 'bg-primary-50 text-primary-800 border border-primary-200 hover:bg-primary-100'
                     }`}
                   >
@@ -166,11 +258,8 @@ export default function Advisories() {
                   </button>
                 </div>
 
-                <p className="text-sm text-gray-700 leading-relaxed font-medium mb-4">
-                  {adv.summary}
-                </p>
+                <p className="text-sm text-gray-700 leading-relaxed font-medium mb-4">{adv.summary}</p>
 
-                {/* Localized Audio Transcript Box */}
                 <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 text-xs text-gray-700 italic leading-relaxed mb-4">
                   "{adv.transcript[lang] || adv.transcript.en}"
                 </div>
@@ -182,10 +271,8 @@ export default function Advisories() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <span className="text-gray-400">Target Species:</span>
-                    {adv.targetSpecies.map(s => (
-                      <span key={s} className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-md font-bold">
-                        {s}
-                      </span>
+                    {adv.targetSpecies.map((s) => (
+                      <span key={s} className="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-md font-bold">{s}</span>
                     ))}
                   </div>
                 </div>
@@ -194,7 +281,6 @@ export default function Advisories() {
           );
         })}
       </div>
-
     </div>
   );
 }

@@ -1,35 +1,56 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import {
   Megaphone, Phone, MessageSquare, Play, Pause, Send,
-  Activity, Globe, Radio, AlertTriangle, BarChart2, CheckCircle, Volume2
+  Activity, Radio, AlertTriangle, BarChart2, CheckCircle, Volume2, Clock
 } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { api } from '../services/api';
 import type { IVRBroadcastLog } from '../services/api';
 
+const WAVE_BAR_HEIGHTS = Array.from({ length: 24 }, (_, i) => Math.round(24 + Math.abs(Math.sin(i * 0.7)) * 45));
+
 export default function VetDashboard() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBroadcasting, setIsBroadcasting] = useState(false);
   const [broadcastLog, setBroadcastLog] = useState<IVRBroadcastLog | null>(null);
+  const [history, setHistory] = useState<IVRBroadcastLog[]>([]);
+  const [targetVillage, setTargetVillage] = useState('Kundgol & Byahatti Sectors');
   const [callCount, setCallCount] = useState(2410);
   const [smsCount, setSmsCount] = useState(5120);
   const { lang, setLang } = useLang();
 
   const transcriptByLang: Record<string, string> = {
-    en: "Notice: Isolate all livestock immediately in Kundagol Block to prevent spread of Foot and Mouth Disease. Contact your nearest paravet officer for emergency assistance.",
-    hi: "सूचना: कुंदगोल ब्लॉक में खुरपका-मुंहपका रोग के प्रसार को रोकने के लिए सभी पशुधन को तुरंत अलग करें। आपातकालीन सहायता के लिए अपने निकटतम पशुचिकित्सा अधिकारी से संपर्क करें।",
-    mr: "सूचना: कुंदगोल ब्लॉकमध्ये खुरपका-मुखपका रोगाचा प्रसार रोखण्यासाठी सर्व पशुधन त्वरित वेगळे करा. आपत्कालीन मदतीसाठी तुमच्या जवळच्या पशुवैद्यकीय अधिकाऱ्याशी संपर्क साधा.",
+    en: 'Notice: Isolate all livestock immediately in Kundagol Block to prevent spread of Foot and Mouth Disease. Contact your nearest paravet officer for emergency assistance.',
+    hi: 'सूचना: कुंदगोल ब्लॉक में खुरपका-मुंहपका रोग के प्रसार को रोकने के लिए सभी पशुधन को तुरंत अलग करें। आपातकालीन सहायता के लिए अपने निकटतम पशुचिकित्सा अधिकारी से संपर्क करें।',
+    mr: 'सूचना: कुंदगोल ब्लॉकमध्ये खुरपका-मुखपका रोगाचा प्रसार रोखण्यासाठी सर्व पशुधन त्वरित वेगळे करा. आपत्कालीन मदतीसाठी तुमच्या जवळच्या पशुवैद्यकीय अधिकाऱ्याशी संपर्क साधा.',
   };
 
   const transcript = transcriptByLang[lang] || transcriptByLang.en;
 
-  const langLabel: Record<string, string> = { 
-    en: 'Play in English', 
-    hi: 'हिन्दी में सुनें', 
-    mr: 'मराठीत ऐका' 
+  const langLabel: Record<string, string> = {
+    en: 'Play in English',
+    hi: 'हिन्दी में सुनें',
+    mr: 'मराठीत ऐका',
   };
 
-  // Web Speech API for real audio playback
+  const loadBroadcasts = useCallback(async () => {
+    const logs = await api.getIVRBroadcasts();
+    setHistory(logs);
+    if (logs.length > 0) {
+      setCallCount(logs.reduce((acc, l) => acc + l.callsAttempted, 0));
+      setSmsCount(logs.reduce((acc, l) => acc + l.smsDelivered, 0));
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadBroadcasts();
+    return () => {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, [loadBroadcasts]);
+
   const handleTogglePlay = () => {
     if (!('speechSynthesis' in window)) {
       setIsPlaying(!isPlaying);
@@ -54,21 +75,12 @@ export default function VetDashboard() {
     }
   };
 
-  useEffect(() => {
-    return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
-
   const handleBroadcast = async () => {
     setIsBroadcasting(true);
     try {
-      const res = await api.triggerIVRBroadcast('Kundgol & Byahatti Sectors', lang.toUpperCase());
+      const res = await api.triggerIVRBroadcast(targetVillage, lang.toUpperCase(), transcript);
       setBroadcastLog(res.broadcast);
-      setCallCount(prev => prev + 450);
-      setSmsCount(prev => prev + 980);
+      await loadBroadcasts();
       setTimeout(() => setBroadcastLog(null), 5000);
     } catch (err) {
       console.error(err);
@@ -79,11 +91,8 @@ export default function VetDashboard() {
 
   return (
     <div className="w-full px-4 sm:px-6 pb-24 space-y-6">
-
       {/* Field Advisory Console */}
       <div className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
-
-        {/* Header */}
         <div className="px-6 py-4 border-b border-gray-100 flex flex-wrap justify-between items-center gap-3">
           <h2 className="flex items-center gap-2.5 font-bold text-gray-900 text-lg">
             <Megaphone className="text-primary-700" size={22} />
@@ -95,7 +104,6 @@ export default function VetDashboard() {
         </div>
 
         <div className="p-6">
-          {/* Status line */}
           <div className="flex justify-between items-center mb-4">
             <span className="text-primary-800 text-xs font-bold uppercase tracking-widest">
               Automated Telephony & Voice Gateway
@@ -111,7 +119,6 @@ export default function VetDashboard() {
             Guidance on hoof lesion sanitation, isolation protocols, and paravet emergency contact numbers across Dharwad cluster.
           </p>
 
-          {/* Metrics */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
             <div className="bg-gray-50 border border-gray-200 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
               <div className="w-12 h-12 rounded-xl bg-primary-100 text-primary-800 flex items-center justify-center flex-shrink-0">
@@ -134,6 +141,20 @@ export default function VetDashboard() {
             </div>
           </div>
 
+          <div className="mb-4">
+            <label className="text-xs font-bold text-gray-700 mb-1.5 block">Target Cluster / Village</label>
+            <select
+              value={targetVillage}
+              onChange={(e) => setTargetVillage(e.target.value)}
+              className="w-full sm:w-80 border border-gray-300 rounded-xl py-2.5 px-3 text-sm font-bold text-gray-900 bg-white outline-none focus:ring-2 focus:ring-primary-500"
+            >
+              <option value="Kundgol & Byahatti Sectors">Kundgol & Byahatti Sectors</option>
+              <option value="Sherewad & Navalgund Block">Sherewad & Navalgund Block</option>
+              <option value="Kalghatgi South Cluster">Kalghatgi South Cluster</option>
+              <option value="All Dharwad District Farmers">All Dharwad District Farmers</option>
+            </select>
+          </div>
+
           {/* Voice Dispatch Preview */}
           <div className="border border-gray-200 bg-gray-50 rounded-2xl p-5 mb-6">
             <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
@@ -141,9 +162,9 @@ export default function VetDashboard() {
                 <Activity size={16} className="text-primary-700" />
                 <span className="text-xs font-bold">Voice Dispatch Synthesizer & Speech Preview</span>
               </div>
-              
+
               <div className="flex items-center gap-2">
-                {(['en', 'hi', 'mr'] as const).map(code => (
+                {(['en', 'hi', 'mr'] as const).map((code) => (
                   <button
                     key={code}
                     onClick={() => {
@@ -154,8 +175,8 @@ export default function VetDashboard() {
                       setLang(code);
                     }}
                     className={`px-3 py-1 rounded-full text-xs font-bold border transition-colors ${
-                      lang === code 
-                        ? 'bg-primary-700 text-white border-primary-700 shadow-sm' 
+                      lang === code
+                        ? 'bg-primary-700 text-white border-primary-700 shadow-sm'
                         : 'bg-white text-gray-600 border-gray-200 hover:bg-gray-100'
                     }`}
                   >
@@ -174,11 +195,11 @@ export default function VetDashboard() {
               </button>
 
               <div className="flex-1 h-10 bg-white border border-gray-200 rounded-full flex items-center px-4 gap-1 shadow-inner overflow-hidden">
-                {[...Array(24)].map((_, i) => (
+                {WAVE_BAR_HEIGHTS.map((h, i) => (
                   <div
                     key={i}
                     className={`w-1 rounded-full transition-all ${isPlaying ? 'bg-primary-600 animate-pulse' : 'bg-gray-300'}`}
-                    style={{ height: `${20 + Math.sin(i * 0.7) * 16 + (isPlaying ? Math.random() * 20 : 0)}%` }}
+                    style={{ height: `${isPlaying ? Math.min(90, h + (i % 3) * 10) : h}%` }}
                   />
                 ))}
                 <span className="ml-auto text-xs font-bold text-primary-700 pl-2 flex-shrink-0 flex items-center gap-1">
@@ -192,7 +213,6 @@ export default function VetDashboard() {
             </div>
           </div>
 
-          {/* Alert Stats Row */}
           <div className="grid grid-cols-3 gap-3 mb-6">
             <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-center">
               <AlertTriangle size={20} className="text-red-500 mx-auto mb-1" />
@@ -211,7 +231,6 @@ export default function VetDashboard() {
             </div>
           </div>
 
-          {/* Broadcast Confirmation Banner */}
           {broadcastLog && (
             <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-2xl p-4 mb-4 flex items-center gap-3 animate-fade-in-up">
               <CheckCircle size={22} className="text-emerald-600 flex-shrink-0" />
@@ -224,9 +243,8 @@ export default function VetDashboard() {
             </div>
           )}
 
-          {/* CTA */}
-          <button 
-            onClick={handleBroadcast}
+          <button
+            onClick={() => void handleBroadcast()}
             disabled={isBroadcasting}
             className="w-full bg-primary-800 hover:bg-primary-900 text-white py-4 rounded-xl font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.98] disabled:opacity-50"
           >
@@ -236,6 +254,29 @@ export default function VetDashboard() {
         </div>
       </div>
 
+      {/* Broadcast History */}
+      {history.length > 0 && (
+        <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-3">
+          <h3 className="font-bold text-gray-900 text-base flex items-center gap-2">
+            <Clock size={18} className="text-primary-700" /> Recent IVR Dispatch History (SQLite Persisted)
+          </h3>
+          <div className="divide-y divide-gray-100">
+            {history.slice(0, 6).map((h) => (
+              <div key={h.id} className="py-3 flex flex-wrap justify-between items-center gap-2 text-xs">
+                <div>
+                  <span className="font-mono font-bold text-primary-800 mr-2">{h.id}</span>
+                  <span className="font-bold text-gray-900">{h.targetVillage}</span>
+                  <span className="text-gray-400 ml-2">({h.language})</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <span className="text-gray-600 font-semibold">{h.callsDelivered}/{h.callsAttempted} calls ({h.reachPercent}%)</span>
+                  <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full text-[10px] font-black">{h.status}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
