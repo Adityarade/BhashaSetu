@@ -75,26 +75,27 @@ export default function Topbar({ onToggleMobileSidebar, onOpenDeviceSimulator }:
 
   return (
     <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-2xs">
-      <div className="w-full px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 gap-4">
+      <div className="w-full px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16 gap-2 sm:gap-4">
           
           {/* Left: Mobile trigger & Page Title */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <button
               onClick={onToggleMobileSidebar}
-              className="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors"
+              className="md:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
+              aria-label="Toggle Menu"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <div>
-              <h1 className="text-base sm:text-lg font-black text-slate-900 tracking-tight line-clamp-1">
+            <div className="min-w-0 flex-1">
+              <h1 className="text-sm sm:text-lg font-black text-slate-900 tracking-tight truncate">
                 {getPageTitle()}
               </h1>
-              <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold">
-                <span className="text-orange-600 font-bold">{t('platform.nep', 'NEP 2020')}</span>
-                <span>•</span>
-                <span>{t('platform.subtitle', 'Mother-Tongue Education System')}</span>
+              <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-slate-500 font-semibold truncate">
+                <span className="text-orange-600 font-bold shrink-0">{t('platform.nep', 'NEP 2020')}</span>
+                <span className="shrink-0">•</span>
+                <span className="truncate">{t('platform.subtitle', 'Mother-Tongue Education System')}</span>
               </div>
             </div>
           </div>
@@ -114,12 +115,12 @@ export default function Topbar({ onToggleMobileSidebar, onOpenDeviceSimulator }:
           </div>
 
           {/* Right Tools: Language Picker, Device Switcher, Online Badge */}
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             
-            {/* Device Switcher (Web vs Android Phone Preview) */}
+            {/* Device Switcher (Web vs Android Phone Preview) - Desktop only */}
             <button
               onClick={onOpenDeviceSimulator}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200"
+              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200"
               title="Switch to Android Phone & Tablet Preview Mode"
             >
               <Smartphone className="w-4 h-4 text-emerald-600" />
@@ -148,12 +149,12 @@ export default function Topbar({ onToggleMobileSidebar, onOpenDeviceSimulator }:
             </div>
 
             {/* Language Selector */}
-            <div className="flex items-center gap-1.5 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-xl">
-              <Languages className="w-4 h-4 text-slate-500" />
+            <div className="flex items-center gap-1 sm:gap-1.5 bg-slate-100 border border-slate-200 px-2 sm:px-2.5 py-1 rounded-xl">
+              <Languages className="w-4 h-4 text-slate-500 shrink-0" />
               <select
                 value={language}
                 onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-                className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer max-w-[120px] sm:max-w-none truncate"
+                className="bg-transparent text-xs font-bold text-slate-700 focus:outline-none cursor-pointer max-w-[85px] sm:max-w-[140px] truncate"
               >
                 {SUPPORTED_LANGUAGES.map((l) => (
                   <option key={l.code} value={l.code}>
@@ -166,7 +167,7 @@ export default function Topbar({ onToggleMobileSidebar, onOpenDeviceSimulator }:
             {!authData ? (
               <button
                 onClick={() => router.push('/login')}
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-md shadow-orange-600/20"
+                className="flex items-center gap-1.5 px-2.5 sm:px-4 py-1.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold transition-all shadow-md shadow-orange-600/20 shrink-0"
               >
                 <span>{t('topbar.login', 'Sign In')}</span>
               </button>

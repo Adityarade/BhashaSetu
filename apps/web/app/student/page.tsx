@@ -63,16 +63,16 @@ export default function StudentDashboardPage() {
       {/* Student Welcome & Voice-First Onboarding Card */}
       <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-100">
-          <div className="flex items-center gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-orange-400 to-amber-500 flex items-center justify-center text-3xl shadow-md">
+          <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl bg-gradient-to-tr from-orange-400 to-amber-500 flex items-center justify-center text-2xl sm:text-3xl shadow-md">
               🧒
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900">
                   {t('student.welcome', 'Welcome, Aarav!')}
                 </h2>
-                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold whitespace-nowrap">
                   Class 5 • Roll #14
                 </span>
               </div>
