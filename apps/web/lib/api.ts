@@ -164,18 +164,37 @@ export async function generateStory(topic: string, targetLanguage: string): Prom
 }
 
 export async function translateText(text: string, sourceLang: string, targetLang: string): Promise<string> {
+  if (!text || sourceLang === targetLang) return text;
   try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2000);
     const res = await fetch(`${API_BASE}/api/mt/translate`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, source_language: sourceLang, target_language: targetLang }),
+      signal: controller.signal,
     });
+    clearTimeout(timer);
     if (res.ok) {
       const data = await res.json();
-      return data.translated_text;
+      if (data?.translated_text) return data.translated_text;
     }
   } catch (err) {
-    console.warn('Backend offline, using fallback translate:', err);
+    // FastAPI backend offline or unreachable, fall back to Next.js /api/translate
   }
-  return text; // fallback to original if backend fails
+
+  try {
+    const fallbackRes = await fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, source_language: sourceLang, target_language: targetLang }),
+    });
+    if (fallbackRes.ok) {
+      const data = await fallbackRes.json();
+      if (data?.translated_text) return data.translated_text;
+    }
+  } catch (err) {
+    console.warn('Fallback /api/translate failed:', err);
+  }
+  return text;
 }

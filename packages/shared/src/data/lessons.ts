@@ -435,4 +435,213 @@ export const SEEDED_LESSONS: Lesson[] = [
       },
     ],
   },
+  // -------------------------------------------------------------
+  // LESSON 5: Environmental Studies - Water Conservation (Hindi)
+  // -------------------------------------------------------------
+  {
+    id: 'evs-grade4-water-hi',
+    language: 'hin_Deva',
+    subject: 'Environmental Studies',
+    grade: 4,
+    durationMinutes: 7,
+    coverImage: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=800&auto=format&fit=crop&q=80',
+    sourceCurriculum: 'NCERT',
+    reviewStatus: 'Verified by Teacher',
+    offlineAvailable: true,
+    title: {
+      native: 'जल संरक्षण और भारत की प्रमुख नदियाँ',
+      devanagari: 'जल संरक्षण और भारत की प्रमुख नदियाँ',
+      roman: 'Jal Sanrakshan aur Bharat ki Pramukh Nadiyan',
+    },
+    overview: {
+      native: 'जल ही जीवन है। इस पाठ में हम वर्षा जल संचयन और नदियों को स्वच्छ रखने के उपाय सीखेंगे।',
+      devanagari: 'जल ही जीवन है। इस पाठ में हम वर्षा जल संचयन और नदियों को स्वच्छ रखने के उपाय सीखेंगे।',
+      roman: 'Jal hi jeevan hai. Is path mein hum varsha jal sanchayan aur nadiyon ko swachh rakhne ke upay seekhenge.',
+    },
+    sections: [
+      {
+        id: 'evs-sec-1',
+        title: {
+          native: '1. वर्षा जल संचयन (Rainwater Harvesting)',
+          devanagari: '1. वर्षा जल संचयन (Rainwater Harvesting)',
+          roman: '1. Varsha Jal Sanchayan (Rainwater Harvesting)',
+        },
+        content: {
+          native: 'बारिश के पानी को छतों से इकट्ठा करके भूमिगत टैंकों में सहेजना वर्षा जल संचयन कहलाता है। इससे भूजल स्तर बढ़ता है।',
+          devanagari: 'बारिश के पानी को छतों से इकट्ठा करके भूमिगत टैंकों में सहेजना वर्षा जल संचयन कहलाता है। इससे भूजल स्तर बढ़ता है।',
+          roman: 'Barish ke paani ko chhaton se ikattha karke bhumigat tankon mein sahejna varsha jal sanchayan kehlata hai.',
+        },
+        keyConcepts: ['rainwater', 'conservation', 'groundwater'],
+        illustrationPrompt: 'Village house collecting rainwater from roof into underground tank',
+        imageUrl: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&auto=format&fit=crop&q=80',
+        timedWords: [
+          { id: 'ew1', word: 'बारिश', startTime: 0.0, endTime: 0.6 },
+          { id: 'ew2', word: 'के', startTime: 0.6, endTime: 0.9 },
+          { id: 'ew3', word: 'पानी', startTime: 0.9, endTime: 1.4 },
+          { id: 'ew4', word: 'को', startTime: 1.4, endTime: 1.7 },
+          { id: 'ew5', word: 'सहेजना', startTime: 1.7, endTime: 2.4 },
+          { id: 'ew6', word: 'जरूरी', startTime: 2.4, endTime: 3.0 },
+          { id: 'ew7', word: 'है।', startTime: 3.0, endTime: 3.4 },
+        ],
+      },
+    ],
+    quizQuestions: [
+      {
+        id: 'eq-1',
+        lessonId: 'evs-grade4-water-hi',
+        sectionId: 'evs-sec-1',
+        question: {
+          native: 'वर्षा के पानी को इकट्ठा करने से क्या लाभ होता है?',
+          devanagari: 'वर्षा के पानी को इकट्ठा करने से क्या लाभ होता है?',
+          roman: 'Varsha ke paani ko ikattha karne se kya labh hota hai?',
+        },
+        difficulty: 'easy',
+        conceptTag: 'conservation',
+        options: [
+          {
+            id: 'eo-1',
+            text: { native: 'भूजल स्तर बढ़ता है', devanagari: 'भूजल स्तर बढ़ता है', roman: 'Bhujal star badhta hai' },
+            isCorrect: true,
+            explanation: { native: 'सही उत्तर!', devanagari: 'सही उत्तर!', roman: 'Correct!' },
+          },
+          {
+            id: 'eo-2',
+            text: { native: 'पानी बर्बाद होता है', devanagari: 'पानी बर्बाद होता है', roman: 'Paani barbad hota hai' },
+            isCorrect: false,
+            explanation: { native: 'गलत, इससे पानी बचता है।', devanagari: 'गलत', roman: 'Incorrect' },
+          },
+        ],
+      },
+    ],
+  },
+  // -------------------------------------------------------------
+  // LESSON 6: Social Studies - Our Constitution & Gram Panchayat (English)
+  // -------------------------------------------------------------
+  {
+    id: 'soc-grade5-constitution-en',
+    language: 'eng_Latn',
+    subject: 'Social Studies',
+    grade: 5,
+    durationMinutes: 9,
+    coverImage: 'https://images.unsplash.com/photo-1524492412937-b28074a5d7da?w=800&auto=format&fit=crop&q=80',
+    sourceCurriculum: 'NCERT',
+    reviewStatus: 'Verified by Teacher',
+    offlineAvailable: true,
+    title: {
+      native: 'Our Constitution & Local Gram Panchayat',
+      devanagari: 'हमारा संविधान और ग्राम पंचायत',
+      roman: 'Our Constitution & Local Gram Panchayat',
+    },
+    overview: {
+      native: 'Learn how local self-government (Gram Panchayat) works in Indian villages and how our Constitution protects equal rights.',
+      devanagari: 'जानें कि भारतीय गाँवों में ग्राम पंचायत कैसे काम करती है और हमारा संविधान समान अधिकारों की रक्षा कैसे करता है।',
+      roman: 'Learn how local self-government (Gram Panchayat) works in Indian villages.',
+    },
+    sections: [
+      {
+        id: 'soc-sec-1',
+        title: {
+          native: '1. Role of the Gram Sabha',
+          devanagari: '1. ग्राम सभा की भूमिका',
+          roman: '1. Role of the Gram Sabha',
+        },
+        content: {
+          native: 'Every adult citizen in the village is a member of the Gram Sabha. They meet to discuss village roads, schools, and clean drinking water.',
+          devanagari: 'गाँव का प्रत्येक वयस्क नागरिक ग्राम सभा का सदस्य होता है। वे गाँव की सड़कों, स्कूलों और स्वच्छ पेयजल पर चर्चा करते हैं।',
+          roman: 'Every adult citizen in the village is a member of the Gram Sabha.',
+        },
+        keyConcepts: ['democracy', 'panchayat', 'rights'],
+        illustrationPrompt: 'Village council meeting under a banyan tree',
+        imageUrl: 'https://images.unsplash.com/photo-1532375810709-75b1da00537c?w=800&auto=format&fit=crop&q=80',
+        timedWords: [
+          { id: 'sw1', word: 'Every', startTime: 0.0, endTime: 0.5 },
+          { id: 'sw2', word: 'adult', startTime: 0.5, endTime: 1.0 },
+          { id: 'sw3', word: 'citizen', startTime: 1.0, endTime: 1.6 },
+          { id: 'sw4', word: 'is', startTime: 1.6, endTime: 1.9 },
+          { id: 'sw5', word: 'part', startTime: 1.9, endTime: 2.3 },
+          { id: 'sw6', word: 'of', startTime: 2.3, endTime: 2.5 },
+          { id: 'sw7', word: 'Gram', startTime: 2.5, endTime: 3.0 },
+          { id: 'sw8', word: 'Sabha.', startTime: 3.0, endTime: 3.6 },
+        ],
+      },
+    ],
+    quizQuestions: [
+      {
+        id: 'sq-1',
+        lessonId: 'soc-grade5-constitution-en',
+        sectionId: 'soc-sec-1',
+        question: {
+          native: 'Who can be a member of the Gram Sabha?',
+          devanagari: 'ग्राम सभा का सदस्य कौन हो सकता है?',
+          roman: 'Who can be a member of the Gram Sabha?',
+        },
+        difficulty: 'easy',
+        conceptTag: 'panchayat',
+        options: [
+          {
+            id: 'so-1',
+            text: { native: 'Every adult citizen of the village', devanagari: 'गाँव का प्रत्येक वयस्क नागरिक', roman: 'Every adult citizen of the village' },
+            isCorrect: true,
+            explanation: { native: 'Correct! All adults aged 18+ in the village are members.', devanagari: 'सही उत्तर!', roman: 'Correct!' },
+          },
+          {
+            id: 'so-2',
+            text: { native: 'Only city mayors', devanagari: 'केवल शहर के मेयर', roman: 'Only city mayors' },
+            isCorrect: false,
+            explanation: { native: 'Incorrect. Gram Sabha is for village citizens.', devanagari: 'गलत', roman: 'Incorrect' },
+          },
+        ],
+      },
+    ],
+  },
+  // -------------------------------------------------------------
+  // LESSON 7: Literature - Tribal Folk Tales (Hindi)
+  // -------------------------------------------------------------
+  {
+    id: 'lit-grade5-folktales-hi',
+    language: 'hin_Deva',
+    subject: 'Language Arts',
+    grade: 5,
+    durationMinutes: 6,
+    coverImage: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&auto=format&fit=crop&q=80',
+    sourceCurriculum: 'Jharkhand JCERT',
+    reviewStatus: 'Verified by Teacher',
+    offlineAvailable: true,
+    title: {
+      native: 'झारखंड की लोक कथाएँ और प्रकृति प्रेम',
+      devanagari: 'झारखंड की लोक कथाएँ और प्रकृति प्रेम',
+      roman: 'Jharkhand ki Lok Kathayein aur Prakriti Prem',
+    },
+    overview: {
+      native: 'जनजातीय लोक कथाओं के माध्यम से जंगल, नदियों और पशु-पक्षियों के प्रति सम्मान की भावना को समझें।',
+      devanagari: 'जनजातीय लोक कथाओं के माध्यम से जंगल, नदियों और पशु-पक्षियों के प्रति सम्मान की भावना को समझें।',
+      roman: 'Janjatiya lok kathaon ke madhyam se jangal aur prakriti ke prati samman ko samjhein.',
+    },
+    sections: [
+      {
+        id: 'lit-sec-1',
+        title: {
+          native: '1. सरहुल और प्रकृति का उत्सव',
+          devanagari: '1. सरहुल और प्रकृति का उत्सव',
+          roman: '1. Sarhul aur Prakriti ka Utsav',
+        },
+        content: {
+          native: 'सरहुल वसंत ऋतु में मनाया जाने वाला प्रमुख पर्व है, जिसमें सखुआ (साल) के फूलों की पूजा की जाती है।',
+          devanagari: 'सरहुल वसंत ऋतु में मनाया जाने वाला प्रमुख पर्व है, जिसमें सखुआ (साल) के फूलों की पूजा की जाती है।',
+          roman: 'Sarhul vasant ritu mein manaya jane wala pramukh parv hai.',
+        },
+        keyConcepts: ['sarhul', 'culture', 'nature'],
+        illustrationPrompt: 'Sal tree blossoms during spring festival in Jharkhand',
+        imageUrl: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=800&auto=format&fit=crop&q=80',
+        timedWords: [
+          { id: 'lw1', word: 'सरहुल', startTime: 0.0, endTime: 0.7 },
+          { id: 'lw2', word: 'प्रकृति', startTime: 0.7, endTime: 1.4 },
+          { id: 'lw3', word: 'का', startTime: 1.4, endTime: 1.7 },
+          { id: 'lw4', word: 'उत्सव', startTime: 1.7, endTime: 2.3 },
+          { id: 'lw5', word: 'है।', startTime: 2.3, endTime: 2.7 },
+        ],
+      },
+    ],
+    quizQuestions: [],
+  },
 ];
